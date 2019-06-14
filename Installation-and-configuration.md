@@ -1,1 +1,3 @@
-Welcome to the skrill-php-client wiki!
+# Install
+Via Composer
+`composer require zhooravell/skrill-php-client`
