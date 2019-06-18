@@ -82,7 +82,7 @@ $calculator = new MD5SignatureCalculator($secretWord, $merchantId, $formatter);
 $sign = $calculator->calculate($transactionId, $amount, $status);
 
 if ($sign != $_POST['md5sig']) {
-throw new \Exception();
+    throw new \Exception();
 }
 
 ```
