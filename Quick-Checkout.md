@@ -30,6 +30,7 @@ or card issuer.
 Payment Notification), confirming the transaction details and status
 
 ## Example
+### Prepare sale request
 ```php
 <?php
 
@@ -56,5 +57,33 @@ $redirectURL = RedirectUrlFactory::fromSid($sid);
 
 var_dump($redirectURL); // redirect user to this url.
 ```
+### Skrill Signature checker
+When the payment process is complete Skrill sends the details of the transaction to the _status_url_ page you provided in your payment request. This is done with a standard HTTP POST. The Skrill server continues to post the status until a response of HTTP OK (200) is received from your server or the number of posts exceeds **10**.
+```php
+<?php
 
+use Skrill\ValueObject\MerchantID;
+use Skrill\ValueObject\SecretWord;
+use Money\Currencies\ISOCurrencies;
+use Money\Parser\DecimalMoneyParser;
+use Skrill\ValueObject\TransactionID;
+use Money\Formatter\DecimalMoneyFormatter;
+use Skrill\Signature\MD5SignatureCalculator;
+
+$parser = new DecimalMoneyParser(new ISOCurrencies());
+$formatter = new DecimalMoneyFormatter(new ISOCurrencies());
+
+$transactionID = new TransactionID($_POST['transaction_id']);
+$secretWord = new SecretWord('...');
+$merchantID = new MerchantID('...');
+$amount = $parser->parse($_POST['mb_amount'], $_POST['mb_currency']);
+
+$calculator = new MD5SignatureCalculator($secretWord, $merchantId, $formatter);
+$sign = $calculator->calculate($transactionId, $amount, $status);
+
+if ($sign != $_POST['md5sig']) {
+throw new \Exception();
+}
+
+```
 [Source](https://www.skrill.com/fileadmin/content/pdf/Skrill_Quick_Checkout_Guide.pdf)
